@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.png" alt="Logo Rasaki" width="90"></p>
+<p align="center"><img src="assets/logo.webp" alt="Logo Rasaki" width="120"></p>
 
 # Rasaki POS
 
@@ -34,7 +34,7 @@ Untuk tablet/HP di jaringan yang sama, buka `http://<IP-komputer>:8080`.
 .
 ├── index.html        # mengarahkan ke aplikasi (untuk GitHub Pages)
 ├── Rasaki_POS.html   # seluruh aplikasi (HTML, CSS, JavaScript)
-├── assets/logo.png   # logo (aplikasi memakai salinan yang tertanam di HTML)
+├── assets/logo.webp  # logo aplikasi
 ├── .gitignore
 ├── .nojekyll
 └── README.md
