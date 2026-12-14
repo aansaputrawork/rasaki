@@ -7,7 +7,8 @@ Tanpa build, tanpa backend, tanpa database.
 
 ## Fitur
 - Kasir dengan pencarian dan kategori menu, ukuran, tambahan, serta catatan dapur
-- Jenis pesanan: makan di sini (dengan nomor meja), bawa pulang, atau antar
+- Jenis pesanan: makan di sini, bawa pulang, atau antar
+- Pesanan terbuka per meja 01–10. Ketuk meja untuk pindah, dan lihat tanda pada meja yang masih berisi pesanan.
 - Kupon diskon, plus potongan Rp5.000 untuk subtotal mulai Rp100.000
 - Pembayaran tunai (dengan hitung kembalian), debit, atau e-wallet (dicatat saja, tidak terhubung ke payment gateway)
 - Riwayat pesanan dan rekap harian, mingguan, bulanan
@@ -41,6 +42,6 @@ Untuk tablet/HP di jaringan yang sama, buka `http://<IP-komputer>:8080`.
 ```
 
 ## Catatan
-- Data tersimpan di `localStorage` browser (kunci `rasaki-v2`). Tiap perangkat punya data sendiri, dan data hilang jika data situs dihapus.
+- Data tersimpan di `localStorage` browser (kunci `rasaki-v2`). Pesanan terbuka dan riwayat bisa dibuka lagi di browser yang sama. Data tidak tersinkron ke perangkat lain dan bisa hilang jika data situs dihapus.
 - Belum ada login: siapa pun yang membuka aplikasi bisa mengakses Pengaturan.
 - Font Inter dimuat dari Google Fonts. Tanpa internet dipakai font sistem.
