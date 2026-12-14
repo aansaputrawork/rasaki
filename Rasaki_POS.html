@@ -7,11 +7,12 @@
 *{box-sizing:border-box;margin:0}html,body{height:100%}body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0}:focus-visible{outline:3px solid #e8838d;outline-offset:2px}[hidden]{display:none!important}
 h1,h2{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.2}h1{font-size:26px}h2{font-size:19px}a{color:inherit;text-decoration:none}
-#app{display:grid;grid-template-columns:88px minmax(0,1fr) 340px;height:100%}
+#app{display:grid;grid-template-rows:minmax(0,1fr);height:100%}
 nav{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;overflow:auto}.logo{height:auto}
 nav a{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:600;color:var(--mute)}nav a.on{background:var(--tint);color:var(--brand)}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-main{overflow:auto;padding:24px}aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+main{min-width:0;overflow:auto;padding:24px}aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.order-scroll{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior-y:contain}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{justify-content:space-between;flex-wrap:nowrap}.m{color:var(--mute);font-size:12.5px}
 input,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
 .chip{min-height:40px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:#fff;font-weight:600}.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -21,9 +22,20 @@ input,textarea{width:100%;background:#fff;border:1px solid var(--line);border-ra
 .ph{width:100%;height:130px;object-fit:contain}.fav{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center}.fav.on{color:var(--brand)}.fav.on svg{fill:currentColor}
 .price{color:var(--brand);font-weight:700;font-variant-numeric:tabular-nums}
 .step{display:inline-flex;align-items:center;gap:8px}.step button{width:36px;height:36px;border-radius:50%;border:1px solid var(--brand);color:var(--brand);font-size:18px}.step b{min-width:20px;text-align:center}
-.sec{padding:16px 18px}.items{flex:1;overflow:auto;display:flex;flex-direction:column;gap:14px}.line{display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}.line img{width:52px;height:52px;object-fit:contain}.line>div{flex:1;min-width:0}
-.foot{border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:12px}.detail .ph{height:320px}.stack{display:flex;flex-direction:column;gap:12px}
+.sec{padding:16px 18px}.items{flex:1 0 auto;display:flex;flex-direction:column;gap:14px}.line{display:flex;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}.line img{width:52px;height:52px;flex:none;object-fit:contain}.line>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.line [data-a="del"]{flex:none}
+.line-amounts{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-top:6px}
+.line-amounts>.step{flex:none}
+.line .price{margin-left:auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.foot{flex:none;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:#fff;max-height:65%}
+.order-summary{display:flex;min-height:0;flex-direction:column;gap:8px;overflow:auto;overscroll-behavior-y:contain}
+.order-summary>.row{flex:none}
+.foot .pay{flex:none}
+.foot input{min-width:0}
+.foot .row.sp{flex-wrap:wrap}
+.foot .price,.foot .num{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.foot #coupon{flex:1}
+.detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px;margin-top:12px}.detail .ph{height:320px}.stack{display:flex;flex-direction:column;gap:12px}
 .err{color:var(--brand);font-weight:600;font-size:12.5px}
 dialog{margin:auto;border:0;border-radius:20px;padding:22px;width:min(420px,calc(100% - 24px));color:var(--ink)}dialog::backdrop{background:#2a151899}
 #toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;background:var(--ink);color:#fff;padding:6px 8px 6px 18px;border-radius:99px;display:flex;align-items:center;gap:12px;min-height:44px;white-space:nowrap;z-index:5}#toast button{color:#ffb8bf;font-weight:700;padding:6px 10px}
@@ -32,18 +44,20 @@ h1{font-size:24px;font-weight:700}main{padding:24px}.group{font-size:16px;font-w
 .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}.card{padding:10px;border-radius:16px;gap:10px}.card a .ph{background:var(--bg);border-radius:12px;height:112px;margin-bottom:10px}.card h3{font-size:15px;font-weight:600;line-height:1.3}
 .clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px;margin-top:2px}.price{color:var(--ink)}.card .price{font-size:15px}.add{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 14px 0 10px;background:var(--tint);color:var(--brand)}.add:hover{color:#fff}.add svg{width:16px}
 aside h2{font-size:17px}aside .stack>.row:not(.sp){flex-wrap:nowrap;gap:4px;padding:4px;background:var(--bg);border-radius:99px}aside .chip{flex:1;min-height:34px;padding:0 4px;font-size:12px;border:0;background:transparent}aside .chip.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px #0002}.line b{font-weight:600}.foot h2{font-size:22px}
-#app{grid-template-columns:200px minmax(0,1fr) 300px}main{background:var(--bg)}nav{align-items:stretch;padding:20px 14px}nav a{flex-direction:row;gap:12px;padding:12px 14px;font-size:13px}nav a.on{background:var(--brand);color:#fff}.card a .ph{background:#fff}
+#app{grid-template-columns:200px minmax(0,1fr) clamp(292px,26vw,380px)}main{background:var(--bg)}nav{align-items:stretch;padding:20px 14px}nav a{flex-direction:row;gap:12px;padding:12px 14px;font-size:13px}nav a.on{background:var(--brand);color:#fff}.card a .ph{background:#fff}
 .brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:700;margin-bottom:18px}.brand i{color:var(--brand);font-style:normal}.brand .logo{width:120px;max-width:100%}.up{margin-top:auto;background:var(--brand);color:#fff;border-radius:14px;padding:16px}
 .banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:16px;padding:22px;margin-top:16px}.banner img{width:140px;height:110px;object-fit:contain;background:#fff;border-radius:16px}
-.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-weight:600;font-size:12px}.tile img,.tile svg{display:block;width:44px;height:36px;margin:0 auto 6px;object-fit:contain}.tile.on{border-color:var(--brand);color:var(--brand);background:var(--tint)}.add{background:var(--brand);color:#fff}
-.sales{background:var(--brand);color:#fff;border-radius:14px;padding:14px}aside{overflow:auto}.items{flex:1 0 auto;overflow:visible}.foot{position:sticky;bottom:0;background:#fff}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-weight:600;font-size:12px}.tile img,.tile svg{display:block;width:44px;height:36px;margin:0 auto 6px;object-fit:contain}.tile.on{border-color:var(--brand);color:var(--brand);background:var(--tint)}.add{background:var(--brand);color:#fff}
+.sales{background:var(--brand);color:#fff;border-radius:14px;padding:14px}
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:20px;padding:28px}.hero>div{flex:1 1 240px;display:flex;flex-direction:column;gap:12px}.hero h1{font-size:clamp(26px,3.5vw,40px);line-height:1.1}.hero>img{flex:0 1 220px;width:100%;background:#fff;border-radius:18px;padding:10px}.cta{display:inline-flex;align-items:center;background:#fff;color:var(--brand);min-height:46px}.cta:hover{background:var(--tint)}
 .profile{margin-top:12px;padding:18px;gap:12px}.profile .row img{width:40px}.profile dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px}.profile dt{color:var(--mute)}.profile dd{font-weight:600}
 @media(max-width:980px){nav{padding:12px 4px}nav a{flex-direction:column;gap:3px;padding:8px 2px;font-size:11px}.brand{font-size:0}.brand .logo{width:56px}.up{display:none}.banner img{display:none}}
-@media(max-width:980px){#app{grid-template-columns:68px minmax(0,1fr) 260px}main{padding:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}.ph{height:100px}.sec{padding:12px}.chip{padding:0 11px}}
+@media(max-width:980px){#app{grid-template-columns:68px minmax(0,1fr) clamp(260px,35vw,330px)}main{padding:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}.ph{height:100px}.sec{padding:12px}.chip{padding:0 11px}}
 @media(max-width:680px){#app{display:block;height:auto}nav{position:fixed;top:0;bottom:0;left:0;width:68px;padding:calc(12px + env(safe-area-inset-top,0px)) 4px calc(12px + env(safe-area-inset-bottom,0px));z-index:3}main{margin-left:68px;padding:14px 12px 100px;overflow:visible}
 aside{display:none}body.cart aside{display:flex;position:fixed;inset:0;z-index:4;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}.close{display:block}
 #bar{display:block;position:fixed;left:80px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 92px);min-height:50px;z-index:3}#toast{bottom:74px}.grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}.ph{height:100px}}
+
+@media(max-width:380px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ===== Tipografi kasir: satu font (Inter), mudah dipindai ===== */
 :root{--font:Inter,system-ui,sans-serif}
@@ -54,9 +68,8 @@ html,body,button,input,textarea,select,dialog,#toast,h1,h2,h3,b{font-family:var(
 .price,.num,.step b,#bar,.chip.nominal,#chg,dialog b{font-variant-numeric:tabular-nums}
 .price,.num{font-size:15px;font-weight:600;text-align:right;white-space:nowrap}
 .step b{font-size:15px;font-weight:600;min-width:28px;text-align:center}
-.line .price{min-width:96px}
 .foot .row.sp.m{font-size:14px}
-.foot .num{font-size:14px;color:var(--ink);min-width:96px}
+.foot .num{font-size:14px;color:var(--ink)}
 #chg{display:block;text-align:right;font-size:15px}
 #cash.nominal{text-align:right;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 dialog .row.sp>.num{font-size:15px;color:var(--ink)}
@@ -259,16 +272,17 @@ ${cat==='Semua'?`<h2 class="group">Menu andalan</h2>${grid(S.top.map(by),'Belum 
 const TYPES=[['Makan di sini','menu'],['Bawa pulang','bag'],['Antar','ship']];
 const seg=cur=>`<div class="seg" role="group" aria-label="Jenis pesanan">${TYPES.map(([t,i])=>`<button data-a="type" data-v="${t}" aria-pressed="${cur===t}">${ic(i)}${t}</button>`).join('')}</div>`;
 const tableChoice=()=>`<div class="field"><span id="table-label">Nomor meja</span><div class="table-choice" role="group" aria-labelledby="table-label">${TABLES.map(table=>`<button type="button" data-a="table" data-v="${table}" aria-label="Meja ${table}" aria-pressed="${S.table===table}">${table}</button>`).join('')}</div></div>`;
-function side(){const t=totals();return `<div class="sec" style="padding-bottom:0"><div class="sales"><span>Total penjualan</span><h1>${f(S.orders.reduce((a,o)=>a+o.total,0))}</h1><span>${S.orders.length} pesanan selesai</span></div></div><div class="sec stack"><div class="row sp"><h2>Pesanan</h2><span>${S.cart.length?'<button class="ghost" data-a="clear">Kosongkan</button>':''}<button class="ghost close" data-a="close">Tutup</button></span></div><div class="meta"><div class="field"><span>Jenis pesanan</span>${seg(S.type)}</div>${S.type==='Makan di sini'?`${tableChoice()}${err?`<span class="err" role="alert">${err}</span>`:''}`:''}</div></div>
-<div class="sec items">${S.cart.map((l,i)=>{const m=by(l.id);return `<div class="line"><img src="${m.img}" alt=""><div><div class="row sp"><b class="pname">${m.n}</b><button data-a="del" data-v="${i}" aria-label="Hapus ${m.n}">${ic('trash')}</button></div><div class="m">${[l.size,...l.add,l.note&&esc(l.note)].filter(Boolean).join(', ')}</div><div class="row sp" style="margin-top:6px">${stepper(l.qty,'dec','inc',i)}<span class="price">${f(unit(l)*l.qty)}</span></div></div></div>`}).join('')||'<p class="m" style="margin:auto;text-align:center">Belum ada pesanan.<br>Pilih menu untuk memulai.</p>'}</div>
-<div class="sec foot"><div class="row sp m"><span>Subtotal (${t.n} item)</span><span class="num">${f(t.sub)}</span></div>${t.dis?`<div class="row sp m"><span>Diskon</span><span class="num">−${f(t.dis)}</span></div>`:''}<div class="row sp"><b>Total</b><h2 class="price total">${f(t.total)}</h2></div><div class="row sp"><input id="coupon" aria-label="Kode kupon" placeholder="Punya kode kupon?" value="${esc(S.coupon||'')}"><button class="ghost" data-a="coupon">Pakai</button></div><button class="btn wide pay" data-a="checkout" ${t.n?'':'disabled'}>Lanjut bayar</button></div>`}
+function side(){const t=totals();return `<div class="order-scroll"><div class="sec" style="padding-bottom:0"><div class="sales"><span>Total penjualan</span><h1>${f(S.orders.reduce((a,o)=>a+o.total,0))}</h1><span>${S.orders.length} pesanan selesai</span></div></div><div class="sec stack"><div class="row sp"><h2>Pesanan</h2><span>${S.cart.length?'<button class="ghost" data-a="clear">Kosongkan</button>':''}<button class="ghost close" data-a="close">Tutup</button></span></div><div class="meta"><div class="field"><span>Jenis pesanan</span>${seg(S.type)}</div>${S.type==='Makan di sini'?`${tableChoice()}${err?`<span class="err" role="alert">${err}</span>`:''}`:''}</div></div>
+<div class="sec items">${S.cart.map((l,i)=>{const m=by(l.id);return `<div class="line"><img src="${m.img}" alt=""><div><div class="row sp"><b class="pname">${m.n}</b><button data-a="del" data-v="${i}" aria-label="Hapus ${m.n}">${ic('trash')}</button></div><div class="m">${[l.size,...l.add,l.note&&esc(l.note)].filter(Boolean).join(', ')}</div><div class="line-amounts">${stepper(l.qty,'dec','inc',i)}<span class="price">${f(unit(l)*l.qty)}</span></div></div></div>`}).join('')||'<p class="m" style="margin:auto;text-align:center">Belum ada pesanan.<br>Pilih menu untuk memulai.</p>'}</div></div>
+<div class="sec foot"><div class="order-summary"><div class="row sp m"><span>Subtotal (${t.n} item)</span><span class="num">${f(t.sub)}</span></div>${t.dis?`<div class="row sp m"><span>Diskon</span><span class="num">−${f(t.dis)}</span></div>`:''}<div class="row sp"><b>Total</b><h2 class="price total">${f(t.total)}</h2></div><div class="row sp"><input id="coupon" aria-label="Kode kupon" placeholder="Punya kode kupon?" value="${esc(S.coupon||'')}"><button class="ghost" data-a="coupon">Pakai</button></div></div><button class="btn wide pay" data-a="checkout" ${t.n?'':'disabled'}>Lanjut bayar</button></div>`}
 const num=()=>+cash.replace(/\D/g,''),chg=t=>num()?(num()>=t?'Kembalian '+f(num()-t):'Kurang '+f(t-num())):'Masukkan uang yang diterima';
 function dlg(){if(done)return `<div class="stack"><h2>Pembayaran berhasil</h2><span class="m">#${done.no} · ${done.info} · ${done.pay}</span><p>${done.items}</p><div class="row sp"><b>Total</b><h2 class="price total">${f(done.total)}</h2></div>${done.change?`<div class="row sp"><span>Kembalian</span><b class="num">${f(done.change)}</b></div>`:''}<button class="btn wide" data-a="finish">Pesanan baru</button></div>`;
 const t=totals().total;return `<div class="stack"><div class="row sp"><h2>Pembayaran</h2><button class="ghost" data-a="finish">Batal</button></div><h1 class="price total big">${f(t)}</h1>${chips(['Tunai','Debit','E-Wallet'],S.pay,'pay')}${S.pay==='Tunai'?`<input id="cash" class="nominal" inputmode="numeric" aria-label="Uang diterima" placeholder="Uang diterima" value="${cash}">${chips([...new Set([t,Math.ceil(t/50000)*50000,Math.ceil(t/100000)*100000])].map(f),f(num()),'quick')}<span id="chg" class="num" aria-live="polite">${chg(t)}</span>`:'<span class="m">Proses di mesin EDC atau aplikasi, lalu konfirmasi.</span>'}<button class="btn wide pay" id="ok" data-a="pay-ok" ${S.pay==='Tunai'&&num()<t?'disabled':''}>Konfirmasi pembayaran</button></div>`}
 const NAV=[['home','Dashboard'],['menu','Menu'],['orders','Riwayat'],['rekap','Rekap'],['options','Atur']];
 function render(){const el=document.activeElement,key=el&&el.dataset&&el.dataset.a&&`[data-a="${el.dataset.a}"]${el.dataset.v?`[data-v="${el.dataset.v}"]`:''}`,h=route();
 $('nav').innerHTML=`<div class="brand"><img class="logo" src="assets/logo.webp" alt="Rasaki"></div>`+NAV.map(([k,l])=>`<a href="#${k}" class="${k===h||(k==='menu'&&by(h))?'on':''}">${ic(k)}${l}</a>`).join('')+(S.up.on?`<div class="up">Diskon ${S.up.pct}% dengan kode <b>${esc(S.up.code)}</b></div>`:'');
-$('main').innerHTML=page();if(h==='rekap')mountRekapSlider();$('aside').innerHTML=side();if($('#dlg').open)$('#dlg').innerHTML=dlg();
+$('main').innerHTML=page();if(h==='rekap')mountRekapSlider();const orderScroll=$('.order-scroll')?.scrollTop||0,summaryScroll=$('.order-summary')?.scrollTop||0;
+$('aside').innerHTML=side();$('.order-scroll').scrollTop=orderScroll;$('.order-summary').scrollTop=summaryScroll;if($('#dlg').open)$('#dlg').innerHTML=dlg();
 const t=totals();$('#bar').hidden=!t.n||document.body.classList.contains('cart');$('#bar').textContent=`Lihat pesanan (${t.n}) · ${f(t.total)}`;if(key){const x=$(($('#dlg').open?'#dlg ':'')+key);x&&x.focus({preventScroll:true})}save()}
 function toast(msg,can){const e=$('#toast');e.innerHTML=msg+(can?'<button data-a="undo">Urungkan</button>':'');e.hidden=false;clearTimeout(tm);tm=setTimeout(()=>e.hidden=true,can?5000:2000)}
 function add(l){const s=S.cart.find(x=>x.id===l.id&&x.size===l.size&&x.note===l.note&&x.add.join()===l.add.join());s?s.qty+=l.qty:S.cart.push(l)}
