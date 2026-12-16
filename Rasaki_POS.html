@@ -194,7 +194,7 @@ const TABLES=Array.from({length:10},(_,i)=>String(i+1).padStart(2,'0'));
 const savedTable=String(S.table??'').trim().padStart(2,'0');
 S.table=S.type===DINE_IN&&TABLES.includes(savedTable)?savedTable:'';
 const fresh=()=>({size:'Biasa',add:[],note:'',qty:1});
-let cat='Semua',q='',pick=fresh(),cash='',done=null,err='',undo=null,arm=false,tm;
+let cat='Semua',q='',pick=fresh(),cash='',done=null,err='',undo=null,tm;
 const by=id=>M.find(m=>m.id===id);
 const $=s=>document.querySelector(s),f=n=>'Rp'+n.toLocaleString('id-ID'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const unit=l=>by(l.id).p+SIZES[l.size]+l.add.reduce((a,x)=>a+ADD[x],0);
@@ -453,7 +453,7 @@ if(h==='home'){const rev=S.orders.reduce((a,o)=>a+o.total,0);return `<section cl
 if(h==='orders')return title('Riwayat pesanan')+orderHistory();
 
 if(h==='rekap')return title('Rekap penjualan')+rekap();
-if(h==='options')return title('Pengaturan')+qrisSettings()+editors()+menuMgr()+`<div class="card stack" style="margin-top:16px"><h2>Banner dashboard</h2>${S.banner?`<img src="${S.banner}" alt="Banner saat ini" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`:'<span class="m">Masih memakai banner bawaan.</span>'}<label class="m" for="up">Unggah gambar, disarankan melebar (misalnya 1200 × 500)</label><input id="up" type="file" accept="image/*">${S.banner?'<button class="ghost" data-a="nobanner">Pakai banner bawaan</button>':''}</div><div class="card stack" style="margin-top:16px"><p>Pesanan dan riwayat tersimpan di browser ini. Data bisa hilang jika data situs dihapus, dan tidak tersinkron ke perangkat lain.</p><button class="btn" data-a="reset">${arm?'Ketuk lagi untuk menghapus semua':'Hapus data aplikasi'}</button></div>`;
+if(h==='options')return title('Pengaturan')+qrisSettings()+editors()+menuMgr()+`<div class="card stack" style="margin-top:16px"><h2>Banner dashboard</h2>${S.banner?`<img src="${S.banner}" alt="Banner saat ini" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`:'<span class="m">Masih memakai banner bawaan.</span>'}<label class="m" for="up">Unggah gambar, disarankan melebar (misalnya 1200 × 500)</label><input id="up" type="file" accept="image/*">${S.banner?'<button class="ghost" data-a="nobanner">Pakai banner bawaan</button>':''}</div><div class="card stack" style="margin-top:16px"><p>Pesanan dan riwayat tersimpan di browser ini. Data bisa hilang jika data situs dihapus, dan tidak tersinkron ke perangkat lain.</p></div>`;
 return `<div class="row sp menu-heading"><div><span class="m">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Halo, Kasir</h1></div><label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari menu" aria-label="Cari menu" value="${esc(q)}"></label></div>
 <div class="banner"><div><h2>${S.up.on?`Voucher diskon ${S.up.pct}%`:'Menu hari ini'}</h2><p>${S.up.on?`Pakai kode ${esc(S.up.code)} sebelum membayar.`:'Soto, gorengan, dan minuman segar.'}</p></div><img src="${imgFor({c:'Soto'})}" alt=""></div>
 <h2 class="group">Kategori</h2><div class="cats">${['Semua','Soto','Gorengan','Minuman'].map(c=>`<button class="tile ${cat===c?'on':''}" aria-pressed="${cat===c}" data-a="cat" data-v="${c}">${c==='Semua'?ic('menu'):`<img src="${imgFor({c})}" alt="">`}${c}</button>`).join('')}</div>
@@ -538,7 +538,6 @@ function add(l){const s=S.cart.find(x=>x.id===l.id&&x.size===l.size&&x.note===l.
 const keep=()=>undo=JSON.stringify(S.cart),flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,last=S.cart.map(l=>l.id).lastIndexOf(v),dec=i=>{if(S.cart[i].qty>1)S.cart[i].qty--;else{keep();S.cart.splice(i,1);toast('Item dihapus',1)}};
 if(['period-prev','period-next','week-prev','week-next'].includes(a))return;
-if(a!=='reset')arm=false;
 if(a!=='mdel')mdel=null;
 if(a==='rk'&&rk!==v){rk=v;rekapPeriod=null;rekapWeek=null}
 if(a==='mnew'){medit='new';mdraft=blank();merr=''}
@@ -577,8 +576,6 @@ if(a==='pay-ok'){
   else{S=previous;paymentError=storageMessage}
 }
 if(a==='finish'){$('#dlg').close();done=null;document.body.classList.remove('cart')}
-if(a==='reset'){if(arm){qrisUpload++;medit=null;const previous=S;S=blankState();fill();arm=false;
-if(save()){undo=null;toast('Data dihapus')}else{S=previous;rebuild();toast('Data belum bisa dihapus')}}else arm=true}
 render()});
 document.addEventListener('input',e=>{const x=e.target;if(x.id==='q'){q=x.value;$('#list').innerHTML=found()}if(x.id==='note')pick.note=x.value;if(x.id&&x.id.startsWith('m-')){if(x.id==='m-p'){const n=+x.value.replace(/\D/g,'');x.value=n?n.toLocaleString('id-ID'):''}mdraft[x.id.slice(2)]=x.value}if(x.id==='coupon')S.coupon=x.value;if(x.id==='cash'){const n=+x.value.replace(/\D/g,'');x.value=cash=n?n.toLocaleString('id-ID'):'';const t=totals().total;$('#chg').textContent=chg(t);$('#ok').disabled=n<t}save()});
 document.addEventListener('change',event=>{
@@ -590,6 +587,6 @@ document.addEventListener('change',event=>{
 document.addEventListener('change',e=>{const x=e.target;if(x.id!=='up'||!x.files[0])return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1200/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);S.banner=c.toDataURL('image/jpeg',.8);const ok=save();render();toast(ok?'Banner diperbarui':'Banner tampil, tapi tidak bisa disimpan')};i.onerror=()=>toast('File itu bukan gambar yang bisa dibaca');i.src=r.result};r.readAsDataURL(x.files[0])});
 document.addEventListener('change',e=>{const x=e.target;if(x.id!=='mphoto'||!x.files[0])return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,480/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0,c.width,c.height);mdraft.pic=c.toDataURL('image/jpeg',.75);render()};i.onerror=()=>toast('File itu bukan gambar yang bisa dibaca');i.src=r.result};r.readAsDataURL(x.files[0])});
 $('#dlg').addEventListener('close',()=>done=null);
-addEventListener('hashchange',()=>{pick=fresh();arm=false;edit=null;medit=null;mdel=null;document.body.classList.remove('cart');render();$('main').scrollTop=0;scrollTo(0,0)});
+addEventListener('hashchange',()=>{pick=fresh();edit=null;medit=null;mdel=null;document.body.classList.remove('cart');render();$('main').scrollTop=0;scrollTo(0,0)});
 render();
 </script></body></html>
