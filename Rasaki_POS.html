@@ -412,7 +412,7 @@ if(h==='options')return title('Pengaturan')+editors()+menuMgr()+`<div class="car
 return `<div class="row sp" style="flex-wrap:wrap"><div><span class="m">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</span>${title('Halo, Kasir')}</div><label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari menu" aria-label="Cari menu" value="${esc(q)}"></label></div>
 <div class="banner"><div><h2>${S.up.on?`Voucher diskon ${S.up.pct}%`:'Menu hari ini'}</h2><p>${S.up.on?`Pakai kode ${esc(S.up.code)} sebelum membayar.`:'Soto, gorengan, dan minuman segar.'}</p></div><img src="${imgFor({c:'Soto'})}" alt=""></div>
 <h2 class="group">Kategori</h2><div class="cats">${['Semua','Soto','Gorengan','Minuman'].map(c=>`<button class="tile ${cat===c?'on':''}" aria-pressed="${cat===c}" data-a="cat" data-v="${c}">${c==='Semua'?ic('menu'):`<img src="${imgFor({c})}" alt="">`}${c}</button>`).join('')}</div>
-${cat==='Semua'?`<h2 class="group">Menu andalan</h2>${grid(S.top.map(by),'Belum ada menu andalan.')}`:''}<div id="list">${found()}</div>
+<div id="list">${found()}</div>
 <div class="row sp"><h2 class="group">Pesanan terakhir</h2><a class="ghost" href="#orders">Lihat semua</a></div>${S.orders.slice(0,3).map(o=>`<div class="card" style="margin-top:8px"><div class="row sp"><b>#${o.no} · ${o.info}</b><span class="price">${f(o.total)}</span></div><span class="m">${o.items}</span></div>`).join('')||empty('Belum ada pesanan.')}`}
 const TYPES=[['Makan di sini','menu'],['Bawa pulang','bag'],['Antar','ship']];
 const seg=cur=>`<div class="seg" role="group" aria-label="Jenis pesanan">${TYPES.map(([t,i])=>`<button data-a="type" data-v="${t}" aria-pressed="${cur===t}">${ic(i)}${t}</button>`).join('')}</div>`;
