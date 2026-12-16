@@ -103,6 +103,16 @@ img.ph[src^="data:image/jpeg"],.thumb[src^="data:image/jpeg"],.line img[src^="da
 .tbl th{font-size:12.5px;font-weight:500;color:var(--mute)}.tbl th:first-child,.tbl td:first-child{text-align:left;font-weight:500}
 .tbl td.amt{font-size:15px;font-weight:600}.tbl tr:last-child td{border-bottom:0}.tbl tr.cur td{background:var(--tint)}
 .pname2{font-size:15px;font-weight:500}
+.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:16px;align-items:start}
+.history-card{padding:16px;min-width:0;overflow-wrap:anywhere}
+.history-card .row{gap:8px;flex-wrap:wrap}
+.history-card h2{font-size:16px}
+.history-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;color:var(--brand);background:var(--tint);flex:none}
+.history-card .price{margin-left:auto;color:var(--brand);font-weight:700;white-space:normal}
+.history-meta{font-size:12.5px;color:var(--mute)}
+.history-meta .history-payment{background:var(--tint);color:var(--dk);border-radius:99px;padding:3px 9px;font-weight:600}
+.history-items{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:380px){.history-card{padding:12px}}
 .rekap-week{margin-top:16px;padding:6px 14px;overflow:hidden}
 .rekap-week .rekap-periods{margin:0;text-align:center}
 .rekap-week .tbl{min-width:0;table-layout:fixed;touch-action:pan-y pinch-zoom}
@@ -402,10 +412,28 @@ return `<div class="grid"><div class="card"><span class="m">Penjualan ${now.toLo
 (rk==='Harian'?weekTable(cur.a):
 `<div class="card" style="margin-top:16px;padding:6px 14px"><div style="overflow-x:auto"><table class="tbl">${tableHead}<tbody>${tableRows([...bs].reverse(),cur.a.getTime())}</tbody></table></div></div>`)+
 (tl.length?`<div class="card" style="margin-top:16px"><h2>Menu terlaris ${now.toLowerCase()}</h2>${tl.map(([n,q])=>`<div class="row sp"><span class="pname2">${n}</span><b class="num">${q}×</b></div>`).join('')}</div>`:'')}
+// Earlier orders store the item summary as entity-escaped text.
+const historyText=value=>esc(value??'').replace(/&amp;(amp|lt|gt|quot);/g,'&$1;');
+function orderHistory(){
+  if(!S.orders.length)return empty('Belum ada pesanan. Pesanan yang sudah dibayar muncul di sini.');
+  return `<div class="history-list">${S.orders.map(order=>`<article class="card history-card">
+    <header class="row">
+      <span class="history-icon">${ic('orders')}</span>
+      <h2>#${esc(order.no)}</h2>
+      <span class="price">${f(order.total)}</span>
+    </header>
+    <div class="row history-meta">
+      <span>${historyText(order.time)}</span>
+      <span>${historyText(order.info)}</span>
+      <span class="history-payment">${historyText(order.pay)}</span>
+    </div>
+    <p class="history-items">${historyText(order.items)}</p>
+  </article>`).join('')}</div>`;
+}
 function page(){const h=route(),m=by(h),title=t=>`<h1>${t}</h1>`;
 if(m)return `<a class="ghost" href="#menu">${ic('back')} Kembali ke menu</a><div class="detail"><div class="card"><img class="ph" src="${m.img}" alt="${m.n}"></div><div class="stack">${title(m.n)}<span class="m">${m.c} · siap dalam ${m.t} menit</span><p>${m.d}</p><b>Ukuran</b>${chips(Object.keys(SIZES),pick.size,'size')}<b>Tambahan</b>${chips(EXTRA[m.c],pick.add,'add')}<textarea id="note" rows="2" aria-label="Catatan dapur" placeholder="Catatan dapur, misalnya tanpa bawang">${esc(pick.note)}</textarea><div class="row sp">${stepper(pick.qty,'pqm','pqp',h)}<button class="btn" style="flex:1" data-a="addpick" data-v="${h}">Tambah · ${f(unit({id:h,...pick})*pick.qty)}</button></div></div></div>`;
 if(h==='home'){const rev=S.orders.reduce((a,o)=>a+o.total,0);return `<section class="hero" ${S.banner?`style="background:linear-gradient(90deg,#2a1518e6,#2a151855),url('${S.banner}') center/cover;min-height:260px"`:''}><div><span>Warung soto & gorengan</span><h1>Hangatnya soto, renyahnya gorengan</h1><p>Dimasak segar setiap hari. Makan di sini, bawa pulang, atau diantar.</p><div class="row"><a class="btn cta" href="#menu">Transaksi baru</a></div></div>${S.banner?'':`<img src="${imgFor({c:'Soto'})}" alt="Semangkuk soto ayam">`}</section><h2 class="group">Penjualan</h2>`+`<div class="grid">${[['Penjualan',f(rev)],['Jumlah pesanan',S.orders.length],['Rata-rata pesanan',f(Math.round(rev/(S.orders.length||1)))]].map(([a,b])=>`<div class="card"><span class="m">${a}</span><h1>${b}</h1></div>`).join('')}</div><h2 class="group">Profile Perusahaan</h2><div class="card profile"><div class="row"><div><h2>${esc(S.info.nama)}</h2><span class="m">${esc(S.info.slogan)}</span></div></div><p>${esc(S.info.desc)}</p><dl><dt>Jam buka</dt><dd>${esc(S.info.jam)}</dd><dt>Alamat</dt><dd>${esc(S.info.alamat)}</dd><dt>WhatsApp</dt><dd>${esc(S.info.wa)}</dd><dt>Layanan</dt><dd>${esc(S.info.layanan)}</dd></dl></div><h2 class="group">Menu andalan</h2>${grid(S.top.map(by),'Belum ada menu andalan.')}`}
-if(h==='orders')return title('Riwayat pesanan')+(S.orders.map(o=>`<div class="card" style="margin-top:12px"><div class="row sp"><b>#${o.no}</b><span class="price">${f(o.total)}</span></div><span class="m">${o.time} · ${o.info} · ${o.pay}</span><p>${o.items}</p></div>`).join('')||empty('Belum ada pesanan. Pesanan yang sudah dibayar muncul di sini.'));
+if(h==='orders')return title('Riwayat pesanan')+orderHistory();
 
 if(h==='rekap')return title('Rekap penjualan')+rekap();
 if(h==='options')return title('Pengaturan')+editors()+menuMgr()+`<div class="card stack" style="margin-top:16px"><h2>Banner dashboard</h2>${S.banner?`<img src="${S.banner}" alt="Banner saat ini" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`:'<span class="m">Masih memakai banner bawaan.</span>'}<label class="m" for="up">Unggah gambar, disarankan melebar (misalnya 1200 × 500)</label><input id="up" type="file" accept="image/*">${S.banner?'<button class="ghost" data-a="nobanner">Pakai banner bawaan</button>':''}</div><div class="card stack" style="margin-top:16px"><p>Pesanan dan riwayat tersimpan di browser ini. Data bisa hilang jika data situs dihapus, dan tidak tersinkron ke perangkat lain.</p><button class="btn" data-a="reset">${arm?'Ketuk lagi untuk menghapus semua':'Hapus data aplikasi'}</button></div>`;
