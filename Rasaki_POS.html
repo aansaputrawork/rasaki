@@ -11,7 +11,12 @@ h1,h2{font-family:Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1
 nav{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;overflow:auto}.logo{height:auto}
 nav a{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;border-radius:12px;font-size:11px;font-weight:600;color:var(--mute)}nav a.on{background:var(--tint);color:var(--brand)}
 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-main{min-width:0;overflow:auto;padding:24px}aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+main{--page-title-gap:24px;min-width:0;overflow:auto;padding:24px}
+.page-title,.menu-heading{margin-block-end:var(--page-title-gap)}
+.row.menu-heading{flex-wrap:wrap}
+.hero .page-title,.detail .page-title{margin-block-end:calc(var(--page-title-gap) - 12px)}
+.settings-card+.settings-card{margin-block-start:16px}
+@media(max-width:680px){main{--page-title-gap:20px}}aside{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
 .order-scroll{display:flex;flex:1;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior-y:contain}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{justify-content:space-between;flex-wrap:nowrap}.m{color:var(--mute);font-size:12.5px}
 input,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 14px}
@@ -46,7 +51,7 @@ h1{font-size:24px;font-weight:700}main{padding:24px}.group{font-size:16px;font-w
 aside h2{font-size:17px}aside .stack>.row:not(.sp){flex-wrap:nowrap;gap:4px;padding:4px;background:var(--bg);border-radius:99px}aside .chip{flex:1;min-height:34px;padding:0 4px;font-size:12px;border:0;background:transparent}aside .chip.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px #0002}.line b{font-weight:600}.foot h2{font-size:22px}
 #app{grid-template-columns:200px minmax(0,1fr) clamp(292px,26vw,380px)}main{background:var(--bg)}nav{align-items:stretch;padding:20px 14px}nav a{flex-direction:row;gap:12px;padding:12px 14px;font-size:13px}nav a.on{background:var(--brand);color:#fff}.card a .ph{background:#fff}
 .brand{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:700;margin-bottom:18px}.brand i{color:var(--brand);font-style:normal}.brand .logo{width:120px;max-width:100%}.up{margin-top:auto;background:var(--brand);color:#fff;border-radius:14px;padding:16px}
-.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:16px;padding:22px;margin-top:16px}.banner img{width:140px;height:110px;object-fit:contain;background:#fff;border-radius:16px}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:16px;padding:22px}.banner img{width:140px;height:110px;object-fit:contain;background:#fff;border-radius:16px}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-weight:600;font-size:12px}.tile img,.tile svg{display:block;width:44px;height:36px;margin:0 auto 6px;object-fit:contain}.tile.on{border-color:var(--brand);color:var(--brand);background:var(--tint)}.add{background:var(--brand);color:#fff}
 .sales{background:var(--brand);color:#fff;border-radius:14px;padding:14px}
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:20px;padding:28px}.hero>div{flex:1 1 240px;display:flex;flex-direction:column;gap:12px}.hero h1{font-size:clamp(26px,3.5vw,40px);line-height:1.1}.hero>img{flex:0 1 220px;width:100%;background:#fff;border-radius:18px;padding:10px}.cta{display:inline-flex;align-items:center;background:#fff;color:var(--brand);min-height:46px}.cta:hover{background:var(--tint)}
@@ -103,7 +108,7 @@ img.ph[src^="data:image/jpeg"],.thumb[src^="data:image/jpeg"],.line img[src^="da
 .tbl th{font-size:12.5px;font-weight:500;color:var(--mute)}.tbl th:first-child,.tbl td:first-child{text-align:left;font-weight:500}
 .tbl td.amt{font-size:15px;font-weight:600}.tbl tr:last-child td{border-bottom:0}.tbl tr.cur td{background:var(--tint)}
 .pname2{font-size:15px;font-weight:500}
-.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:16px;align-items:start}
+.history-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}
 .history-card{padding:16px;min-width:0;overflow-wrap:anywhere}
 .history-card .row{gap:8px;flex-wrap:wrap}
 .history-card h2{font-size:16px}
@@ -245,7 +250,7 @@ const found=()=>['Soto','Gorengan','Minuman'].map(c=>{const a=M.filter(m=>m.c===
 const route=()=>location.hash.slice(1)||'home';
 let edit=null;
 const F=[['nama','Nama usaha'],['slogan','Slogan'],['desc','Deskripsi'],['jam','Jam buka'],['alamat','Alamat'],['wa','WhatsApp'],['layanan','Layanan']];
-function editors(){const box=(k,t,sum,form)=>`<div class="card stack" style="margin-top:16px"><div class="row sp"><h2>${t}</h2>${edit===k?'':`<button class="btn add" style="padding:0 16px" data-a="edit" data-v="${k}" aria-label="Edit ${t}">Edit</button>`}</div>${edit===k?form+`<div class="row"><button class="btn" data-a="simpan" data-v="${k}">Simpan</button><button class="ghost" data-a="batal">Batal</button></div>`:`<span class="m">${sum}</span>`}</div>`;
+function editors(){const box=(k,t,sum,form)=>`<div class="card stack settings-card"><div class="row sp"><h2>${t}</h2>${edit===k?'':`<button class="btn add" style="padding:0 16px" data-a="edit" data-v="${k}" aria-label="Edit ${t}">Edit</button>`}</div>${edit===k?form+`<div class="row"><button class="btn" data-a="simpan" data-v="${k}">Simpan</button><button class="ghost" data-a="batal">Batal</button></div>`:`<span class="m">${sum}</span>`}</div>`;
 const inp=(id,l,v,x='')=>`<label class="m">${l}<input id="e-${id}" value="${esc(v)}" ${x}></label>`,ck=(c,v,l,on)=>`<label class="row"><input type="checkbox" class="${c}" value="${v}" style="width:auto" ${on?'checked':''}>${l}</label>`;
 return box('info','Profile Perusahaan',esc(S.info.nama+' · '+S.info.jam),F.map(([k,l])=>inp(k,l,S.info[k])).join(''))+box('top','Menu andalan',S.top.map(i=>by(i).n).join(', ')||'Belum dipilih',M.map(m=>ck('top',m.id,m.n,S.top.includes(m.id))).join(''))+box('up','Blok diskon kiri bawah',S.up.on?`Diskon ${S.up.pct}% · kode ${esc(S.up.code)}`:'Nonaktif',ck('on','1','Aktifkan diskon',S.up.on)+inp('code','Kode kupon',S.up.code)+inp('pct','Besar diskon (%)',S.up.pct,'type="number" min="1" max="100"'))}
 let medit=null,mdraft={},mdel=null,merr='',rk='Harian';
@@ -415,7 +420,7 @@ return `<div class="grid"><div class="card"><span class="m">Penjualan ${now.toLo
 // Earlier orders store the item summary as entity-escaped text.
 const historyText=value=>esc(value??'').replace(/&amp;(amp|lt|gt|quot);/g,'&$1;');
 function orderHistory(){
-  if(!S.orders.length)return empty('Belum ada pesanan. Pesanan yang sudah dibayar muncul di sini.');
+  if(!S.orders.length)return '<p class="card">Belum ada pesanan. Pesanan yang sudah dibayar muncul di sini.</p>';
   return `<div class="history-list">${S.orders.map(order=>`<article class="card history-card">
     <header class="row">
       <span class="history-icon">${ic('orders')}</span>
@@ -430,14 +435,14 @@ function orderHistory(){
     <p class="history-items">${historyText(order.items)}</p>
   </article>`).join('')}</div>`;
 }
-function page(){const h=route(),m=by(h),title=t=>`<h1>${t}</h1>`;
+function page(){const h=route(),m=by(h),title=t=>`<h1 class="page-title">${t}</h1>`;
 if(m)return `<a class="ghost" href="#menu">${ic('back')} Kembali ke menu</a><div class="detail"><div class="card"><img class="ph" src="${m.img}" alt="${m.n}"></div><div class="stack">${title(m.n)}<span class="m">${m.c} · siap dalam ${m.t} menit</span><p>${m.d}</p><b>Ukuran</b>${chips(Object.keys(SIZES),pick.size,'size')}<b>Tambahan</b>${chips(EXTRA[m.c],pick.add,'add')}<textarea id="note" rows="2" aria-label="Catatan dapur" placeholder="Catatan dapur, misalnya tanpa bawang">${esc(pick.note)}</textarea><div class="row sp">${stepper(pick.qty,'pqm','pqp',h)}<button class="btn" style="flex:1" data-a="addpick" data-v="${h}">Tambah · ${f(unit({id:h,...pick})*pick.qty)}</button></div></div></div>`;
-if(h==='home'){const rev=S.orders.reduce((a,o)=>a+o.total,0);return `<section class="hero" ${S.banner?`style="background:linear-gradient(90deg,#2a1518e6,#2a151855),url('${S.banner}') center/cover;min-height:260px"`:''}><div><span>Warung soto & gorengan</span><h1>Hangatnya soto, renyahnya gorengan</h1><p>Dimasak segar setiap hari. Makan di sini, bawa pulang, atau diantar.</p><div class="row"><a class="btn cta" href="#menu">Transaksi baru</a></div></div>${S.banner?'':`<img src="${imgFor({c:'Soto'})}" alt="Semangkuk soto ayam">`}</section><h2 class="group">Penjualan</h2>`+`<div class="grid">${[['Penjualan',f(rev)],['Jumlah pesanan',S.orders.length],['Rata-rata pesanan',f(Math.round(rev/(S.orders.length||1)))]].map(([a,b])=>`<div class="card"><span class="m">${a}</span><h1>${b}</h1></div>`).join('')}</div><h2 class="group">Profile Perusahaan</h2><div class="card profile"><div class="row"><div><h2>${esc(S.info.nama)}</h2><span class="m">${esc(S.info.slogan)}</span></div></div><p>${esc(S.info.desc)}</p><dl><dt>Jam buka</dt><dd>${esc(S.info.jam)}</dd><dt>Alamat</dt><dd>${esc(S.info.alamat)}</dd><dt>WhatsApp</dt><dd>${esc(S.info.wa)}</dd><dt>Layanan</dt><dd>${esc(S.info.layanan)}</dd></dl></div><h2 class="group">Menu andalan</h2>${grid(S.top.map(by),'Belum ada menu andalan.')}`}
+if(h==='home'){const rev=S.orders.reduce((a,o)=>a+o.total,0);return `<section class="hero" ${S.banner?`style="background:linear-gradient(90deg,#2a1518e6,#2a151855),url('${S.banner}') center/cover;min-height:260px"`:''}><div><span>Warung soto & gorengan</span>${title('Hangatnya soto, renyahnya gorengan')}<p>Dimasak segar setiap hari. Makan di sini, bawa pulang, atau diantar.</p><div class="row"><a class="btn cta" href="#menu">Transaksi baru</a></div></div>${S.banner?'':`<img src="${imgFor({c:'Soto'})}" alt="Semangkuk soto ayam">`}</section><h2 class="group">Penjualan</h2>`+`<div class="grid">${[['Penjualan',f(rev)],['Jumlah pesanan',S.orders.length],['Rata-rata pesanan',f(Math.round(rev/(S.orders.length||1)))]].map(([a,b])=>`<div class="card"><span class="m">${a}</span><h1>${b}</h1></div>`).join('')}</div><h2 class="group">Profile Perusahaan</h2><div class="card profile"><div class="row"><div><h2>${esc(S.info.nama)}</h2><span class="m">${esc(S.info.slogan)}</span></div></div><p>${esc(S.info.desc)}</p><dl><dt>Jam buka</dt><dd>${esc(S.info.jam)}</dd><dt>Alamat</dt><dd>${esc(S.info.alamat)}</dd><dt>WhatsApp</dt><dd>${esc(S.info.wa)}</dd><dt>Layanan</dt><dd>${esc(S.info.layanan)}</dd></dl></div><h2 class="group">Menu andalan</h2>${grid(S.top.map(by),'Belum ada menu andalan.')}`}
 if(h==='orders')return title('Riwayat pesanan')+orderHistory();
 
 if(h==='rekap')return title('Rekap penjualan')+rekap();
 if(h==='options')return title('Pengaturan')+editors()+menuMgr()+`<div class="card stack" style="margin-top:16px"><h2>Banner dashboard</h2>${S.banner?`<img src="${S.banner}" alt="Banner saat ini" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px">`:'<span class="m">Masih memakai banner bawaan.</span>'}<label class="m" for="up">Unggah gambar, disarankan melebar (misalnya 1200 × 500)</label><input id="up" type="file" accept="image/*">${S.banner?'<button class="ghost" data-a="nobanner">Pakai banner bawaan</button>':''}</div><div class="card stack" style="margin-top:16px"><p>Pesanan dan riwayat tersimpan di browser ini. Data bisa hilang jika data situs dihapus, dan tidak tersinkron ke perangkat lain.</p><button class="btn" data-a="reset">${arm?'Ketuk lagi untuk menghapus semua':'Hapus data aplikasi'}</button></div>`;
-return `<div class="row sp" style="flex-wrap:wrap"><div><span class="m">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</span>${title('Halo, Kasir')}</div><label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari menu" aria-label="Cari menu" value="${esc(q)}"></label></div>
+return `<div class="row sp menu-heading"><div><span class="m">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</span><h1>Halo, Kasir</h1></div><label class="search">${ic('search')}<input id="q" type="search" placeholder="Cari menu" aria-label="Cari menu" value="${esc(q)}"></label></div>
 <div class="banner"><div><h2>${S.up.on?`Voucher diskon ${S.up.pct}%`:'Menu hari ini'}</h2><p>${S.up.on?`Pakai kode ${esc(S.up.code)} sebelum membayar.`:'Soto, gorengan, dan minuman segar.'}</p></div><img src="${imgFor({c:'Soto'})}" alt=""></div>
 <h2 class="group">Kategori</h2><div class="cats">${['Semua','Soto','Gorengan','Minuman'].map(c=>`<button class="tile ${cat===c?'on':''}" aria-pressed="${cat===c}" data-a="cat" data-v="${c}">${c==='Semua'?ic('menu'):`<img src="${imgFor({c})}" alt="">`}${c}</button>`).join('')}</div>
 <div id="list">${found()}</div>
