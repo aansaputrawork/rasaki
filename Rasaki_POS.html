@@ -55,8 +55,8 @@ aside h2{font-size:17px}aside .stack>.row:not(.sp){flex-wrap:nowrap;gap:4px;padd
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 2px;font-weight:600;font-size:12px}.tile img,.tile svg{display:block;width:44px;height:36px;margin:0 auto 6px;object-fit:contain}.tile.on{border-color:var(--brand);color:var(--brand);background:var(--tint)}.add{background:var(--brand);color:#fff}
 .sales{background:var(--brand);color:#fff;border-radius:14px;padding:14px}
 .hero{display:flex;flex-wrap:wrap;align-items:center;gap:20px;background:linear-gradient(120deg,var(--brand),var(--dk));color:#fff;border-radius:20px;padding:28px}.hero>div{flex:1 1 240px;display:flex;flex-direction:column;gap:12px}.hero h1{font-size:clamp(26px,3.5vw,40px);line-height:1.1}.hero>img{flex:0 1 220px;width:100%;background:#fff;border-radius:18px;padding:10px}
-.grid.dashboard-sales{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
-.dashboard-sales .new-transaction{display:grid;place-items:center;align-self:center;text-align:center;min-height:44px}
+.grid.dashboard-sales{grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));grid-auto-rows:1fr}
+.dashboard-sales .new-transaction{display:grid;place-items:center;min-height:44px;padding:12px;border-radius:16px;text-align:center;font-size:clamp(18px,1.4vw,20px);font-weight:700}
 .profile{margin-top:12px;padding:18px;gap:12px}.profile .row img{width:40px}.profile dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px}.profile dt{color:var(--mute)}.profile dd{font-weight:600}
 @media(max-width:980px){nav{padding:12px 4px}nav a{flex-direction:column;gap:3px;padding:8px 2px;font-size:11px}.brand{font-size:0}.brand .logo{width:56px}.up{display:none}.banner img{display:none}}
 @media(max-width:980px){#app{grid-template-columns:68px minmax(0,1fr) clamp(260px,35vw,330px)}main{padding:14px}.grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:10px}.ph{height:100px}.sec{padding:12px}.chip{padding:0 11px}}
