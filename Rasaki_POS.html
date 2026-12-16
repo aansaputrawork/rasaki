@@ -103,6 +103,18 @@ img.ph[src^="data:image/jpeg"],.thumb[src^="data:image/jpeg"],.line img[src^="da
 .tbl th{font-size:12.5px;font-weight:500;color:var(--mute)}.tbl th:first-child,.tbl td:first-child{text-align:left;font-weight:500}
 .tbl td.amt{font-size:15px;font-weight:600}.tbl tr:last-child td{border-bottom:0}.tbl tr.cur td{background:var(--tint)}
 .pname2{font-size:15px;font-weight:500}
+.rekap-week{margin-top:16px;padding:6px 14px;overflow:hidden}
+.rekap-week .rekap-periods{margin:0;text-align:center}
+.rekap-week .tbl{min-width:0;table-layout:fixed;touch-action:pan-y pinch-zoom}
+.rekap-week .tbl th:first-child{width:36%}
+.rekap-week .tbl th:nth-child(2){width:19%}
+.rekap-week .tbl th:nth-child(3){width:13%}
+.rekap-week .tbl th,.rekap-week .tbl td{overflow-wrap:anywhere}
+@media(max-width:560px){
+  .rekap-week{padding-inline:6px}
+  .rekap-week .tbl th,.rekap-week .tbl td{padding-inline:4px}
+  .rekap-week .tbl td,.rekap-week .tbl td.amt{font-size:13px}
+}
 .rekap-periods{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px;margin-top:12px;padding:4px}
 .rekap-periods button{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;color:var(--brand)}
 .rekap-periods button:enabled:hover{background:var(--tint)}
@@ -231,16 +243,25 @@ const blank=()=>({n:'',p:'',c:'Soto',d:'',t:'10',pic:undefined,col:undefined,oc:
 const mform=()=>{const d=mdraft,prev=imgFor({...d,col:d.c===d.oc?d.col:undefined});return `<div class="stack mform"><h2>${medit==='new'?'Menu baru':'Edit menu'}</h2><label class="m">Nama menu<input id="m-n" value="${esc(d.n)}" maxlength="60"></label><label class="m">Harga (Rp)<input id="m-p" class="nominal" inputmode="numeric" value="${esc(d.p)}"></label><div class="m">Kategori</div>${chips(['Soto','Gorengan','Minuman'],d.c,'mcat')}<label class="m">Deskripsi<textarea id="m-d" rows="2">${esc(d.d)}</textarea></label><label class="m">Waktu siap (menit)<input id="m-t" class="nominal" inputmode="numeric" value="${esc(d.t)}"></label><div class="m">Foto menu (opsional)</div><div class="row" style="flex-wrap:nowrap"><img class="thumb" src="${prev}" alt=""><input id="mphoto" type="file" accept="image/*" aria-label="Unggah foto menu"></div>${d.pic?'<button class="ghost" data-a="mnopic">Pakai gambar bawaan</button>':''}${merr?`<span class="err" role="alert">${merr}</span>`:''}<div class="row"><button class="btn" data-a="msave">Simpan</button><button class="ghost" data-a="mcancel">Batal</button></div></div>`};
 const menuMgr=()=>`<div class="card stack" style="margin-top:16px"><div class="row sp"><div><h2>Kelola menu</h2><span class="m">${M.length} menu</span></div>${medit?'':`<button class="btn add" data-a="mnew">${ic('plus')}Tambah menu</button>`}</div>${medit==='new'?mform():''}<div>${M.map(m=>medit===m.id?mform():`<div class="mrow"><img class="thumb" src="${m.img}" alt=""><div class="mi"><b class="pname">${m.n}</b><span class="m">${m.c} · ${m.t} menit</span></div><span class="price">${f(m.p)}</span><div class="row acts" style="flex-wrap:nowrap"><button class="ghost" data-a="medit" data-v="${m.id}" aria-label="Edit ${m.n}">Edit</button><button class="ghost del" data-a="mdel" data-v="${m.id}" aria-label="Hapus ${m.n}">${mdel===m.id?'Ketuk lagi untuk hapus':'Hapus'}</button></div></div>`).join('')||'<p class="m">Belum ada menu. Tambahkan menu pertama.</p>'}</div></div>`;
 const sod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),dm=(d,o)=>d.toLocaleDateString('id-ID',o);
+function addDays(date,days){
+  const result=new Date(date);
+  result.setDate(result.getDate()+days);
+  return result;
+}
+const weekStart=date=>addDays(sod(date),-((date.getDay()+6)%7));
+function dailyPeriod(a){
+  return {a,b:addDays(a,1),label:dm(a,{weekday:'short',day:'numeric',month:'short'}),short:String(a.getDate())};
+}
 function buckets(k){const n=sod(new Date()),o=[];
-if(k==='Harian')for(let i=13;i>=0;i--){const a=new Date(n);a.setDate(a.getDate()-i);const b=new Date(a);b.setDate(b.getDate()+1);o.push({a,b,label:dm(a,{weekday:'short',day:'numeric',month:'short'}),short:String(a.getDate())})}
-else if(k==='Mingguan'){const mon=new Date(n);mon.setDate(mon.getDate()-(n.getDay()+6)%7);for(let i=7;i>=0;i--){const a=new Date(mon);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);const z=new Date(b);z.setDate(z.getDate()-1);o.push({a,b,label:dm(a,{day:'numeric',month:'short'})+' – '+dm(z,{day:'numeric',month:'short'}),short:dm(a,{day:'numeric',month:'short'})})}}
+if(k==='Harian')for(let i=13;i>=0;i--)o.push(dailyPeriod(addDays(n,-i)))
+else if(k==='Mingguan'){const mon=weekStart(n);for(let i=7;i>=0;i--){const a=new Date(mon);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);const z=new Date(b);z.setDate(z.getDate()-1);o.push({a,b,label:dm(a,{day:'numeric',month:'short'})+' – '+dm(z,{day:'numeric',month:'short'}),short:dm(a,{day:'numeric',month:'short'})})}}
 else for(let i=5;i>=0;i--){const a=new Date(n.getFullYear(),n.getMonth()-i,1),b=new Date(n.getFullYear(),n.getMonth()-i+1,1);o.push({a,b,label:dm(a,{month:'long',year:'numeric'}),short:dm(a,{month:'short'})})}
 return o}
 const tsOf=o=>{if(o.ts)return o.ts;const m=String(o.time||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1],12).getTime():0};
 const lines=o=>[...String(o.items).matchAll(/(\d+)× ([^(]+?) \(/g)].map(m=>[m[2],+m[1]]);
 const short=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',').replace(',0','')+'jt':n>=1000?Math.round(n/1000)+'rb':String(n);
 const LBL={Harian:'hari ini',Mingguan:'minggu ini',Bulanan:'bulan ini'};
-let rekapPeriod=null;
+let rekapPeriod=null,rekapWeek=null;
 const reportDate=d=>dm(d,{day:'numeric',month:'long',year:'numeric'});
 function periodLabel(b){
   if(rk==='Bulanan')return b.label;
@@ -275,10 +296,12 @@ function mountRekapSlider(){
     if(visible===index)return;
     index=visible;
     rekapPeriod=bs[index].a.getTime();
+    rekapWeek=null;
     prev.disabled=index===0;
     next.disabled=index===bs.length-1;
     $('.rekap-period-status').textContent=periodLabel(bs[index]);
     $('#rekap-report').innerHTML=report(bs,index);
+    mountRekapWeek();
   },{passive:true});
   let requestedIndex=index, pendingUntil=0;
   function move(direction){
@@ -304,13 +327,80 @@ function rekap(){
   (S.orders.length?'':'<p class="m" style="margin-top:12px">Belum ada pesanan. Rekap terisi setelah ada pembayaran.</p>')+
   `<div id="rekap-report">${report(periods,selectedPeriod(periods))}</div>`;
 }
-function report(periods,index){const bs=periods.map(b=>{const os=S.orders.filter(o=>{const t=tsOf(o);return t>=b.a.getTime()&&t<b.b.getTime()});return{...b,n:os.length,os,sales:os.reduce((a,o)=>a+o.total,0),items:os.reduce((a,o)=>a+lines(o).reduce((x,l)=>x+l[1],0),0)}});
+function periodStats(period){
+  const from=period.a.getTime(),until=period.b.getTime();
+  const os=S.orders.filter(order=>{
+    const time=tsOf(order);
+    return time>=from&&time<until;
+  });
+  return {...period,n:os.length,os,sales:os.reduce((total,order)=>total+order.total,0),
+    items:os.reduce((total,order)=>total+lines(order).reduce((sum,line)=>sum+line[1],0),0)};
+}
+const tableHead='<thead><tr><th scope="col">Periode</th><th scope="col">Pesanan</th><th scope="col">Item</th><th scope="col">Penjualan</th></tr></thead>';
+const tableRows=(periods,selected)=>periods.map(period=>`<tr class="${period.a.getTime()===selected?'cur':''}"><td>${period.label}</td><td>${period.n}</td><td>${period.items}</td><td class="amt">${f(period.sales)}</td></tr>`).join('');
+function weekLabel(start){
+  const end=addDays(start,6);
+  const sameMonth=start.getFullYear()===end.getFullYear()&&start.getMonth()===end.getMonth();
+  return `${sameMonth?start.getDate():reportDate(start)} – ${reportDate(end)}`;
+}
+function weekRows(start,selected){
+  const periods=Array.from({length:7},(_,index)=>periodStats(dailyPeriod(addDays(start,index))));
+  return tableRows(periods,selected);
+}
+function weekTable(selected){
+  const start=rekapWeek||weekStart(selected);
+  return `<div class="card rekap-week">
+    <div class="rekap-periods" role="group" aria-label="Pilih minggu">
+      <button type="button" data-a="week-prev" aria-label="Minggu sebelumnya">${ic('back')}</button>
+      <span id="week-label" role="status">${weekLabel(start)}</span>
+      <button type="button" data-a="week-next" aria-label="Minggu berikutnya" ${start>=weekStart(new Date())?'disabled':''}>${ic('back')}</button>
+    </div>
+    <table class="tbl" aria-labelledby="week-label">${tableHead}<tbody>${weekRows(start,selected.getTime())}</tbody></table>
+  </div>`;
+}
+function mountRekapWeek(){
+  const table=$('.rekap-week .tbl');
+  if(!table)return;
+  const body=table.tBodies[0],label=$('#week-label'),next=$('[data-a="week-next"]');
+  const selected=rekapPeriod??sod(new Date()).getTime();
+  function move(direction){
+    const start=rekapWeek||weekStart(new Date(selected));
+    const candidate=addDays(start,direction*7),current=weekStart(new Date());
+    if(candidate>current)return;
+    rekapWeek=candidate;
+    body.innerHTML=weekRows(candidate,selected);
+    label.textContent=weekLabel(candidate);
+    next.disabled=candidate>=current;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&body.animate){
+      body.getAnimations().forEach(animation=>animation.cancel());
+      body.animate([{opacity:.35,transform:`translateX(${direction*16}px)`},{opacity:1,transform:'translateX(0)'}],
+        {duration:180,easing:'ease-out'});
+    }
+  }
+  $('[data-a="week-prev"]').addEventListener('click',()=>move(-1));
+  next.addEventListener('click',()=>move(1));
+  let swipeStart=null;
+  table.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.pointerType==='mouse')return;
+    swipeStart={x:event.clientX,y:event.clientY};
+    table.setPointerCapture(event.pointerId);
+  });
+  table.addEventListener('pointercancel',()=>{swipeStart=null});
+  table.addEventListener('pointerup',event=>{
+    if(!event.isPrimary||!swipeStart)return;
+    const x=event.clientX-swipeStart.x,y=event.clientY-swipeStart.y;
+    swipeStart=null;
+    if(Math.abs(x)>=45&&Math.abs(x)>Math.abs(y)*1.25)move(x>0?-1:1);
+  });
+}
+function report(periods,index){const bs=periods.map(periodStats);
 const cur=bs[index],prev=bs[index-1],mx=Math.max(1,...bs.map(b=>b.sales));
 const now=index===bs.length-1?LBL[rk]:'periode ini',delta=prev?.sales?Math.round((cur.sales-prev.sales)/prev.sales*100):null;
 const top={};cur.os.forEach(o=>lines(o).forEach(([n,q])=>top[n]=(top[n]||0)+q));const tl=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
 return `<div class="grid"><div class="card"><span class="m">Penjualan ${now.toLowerCase()}</span><h1>${f(cur.sales)}</h1><span class="m">${!prev?'':delta===null?'Belum ada penjualan pada periode sebelumnya':(delta>=0?'+':'−')+Math.abs(delta)+'% dibanding periode sebelumnya'}</span></div><div class="card"><span class="m">Jumlah pesanan</span><h1>${cur.n}</h1><span class="m">${cur.items} item terjual</span></div><div class="card"><span class="m">Rata-rata pesanan</span><h1>${f(cur.n?Math.round(cur.sales/cur.n):0)}</h1></div></div>`+
 `<div class="card" style="margin-top:16px"><h2>Penjualan ${rk.toLowerCase()}</h2><div class="chart ${rk==='Harian'?'d14':''}" role="img" aria-label="Grafik penjualan ${rk.toLowerCase()}">${bs.map(b=>`<div class="col" title="${b.label}: ${f(b.sales)}"><div class="plot"><span class="v">${b.sales?short(b.sales):''}</span><div class="bar ${b===cur?'cur':''}" style="height:calc((100% - 18px)*${b.sales/mx})"></div></div><span class="l">${b.short}</span></div>`).join('')}</div></div>`+
-`<div class="card" style="margin-top:16px;padding:6px 14px"><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Periode</th><th>Pesanan</th><th>Item</th><th>Penjualan</th></tr></thead><tbody>${[...bs].reverse().map(b=>`<tr class="${b===cur?'cur':''}"><td>${b.label}</td><td>${b.n}</td><td>${b.items}</td><td class="amt">${f(b.sales)}</td></tr>`).join('')}</tbody></table></div></div>`+
+(rk==='Harian'?weekTable(cur.a):
+`<div class="card" style="margin-top:16px;padding:6px 14px"><div style="overflow-x:auto"><table class="tbl">${tableHead}<tbody>${tableRows([...bs].reverse(),cur.a.getTime())}</tbody></table></div></div>`)+
 (tl.length?`<div class="card" style="margin-top:16px"><h2>Menu terlaris ${now.toLowerCase()}</h2>${tl.map(([n,q])=>`<div class="row sp"><span class="pname2">${n}</span><b class="num">${q}×</b></div>`).join('')}</div>`:'')}
 function page(){const h=route(),m=by(h),title=t=>`<h1>${t}</h1>`;
 if(m)return `<a class="ghost" href="#menu">${ic('back')} Kembali ke menu</a><div class="detail"><div class="card"><img class="ph" src="${m.img}" alt="${m.n}"></div><div class="stack">${title(m.n)}<span class="m">${m.c} · siap dalam ${m.t} menit</span><p>${m.d}</p><b>Ukuran</b>${chips(Object.keys(SIZES),pick.size,'size')}<b>Tambahan</b>${chips(EXTRA[m.c],pick.add,'add')}<textarea id="note" rows="2" aria-label="Catatan dapur" placeholder="Catatan dapur, misalnya tanpa bawang">${esc(pick.note)}</textarea><div class="row sp">${stepper(pick.qty,'pqm','pqp',h)}<button class="btn" style="flex:1" data-a="addpick" data-v="${h}">Tambah · ${f(unit({id:h,...pick})*pick.qty)}</button></div></div></div>`;
@@ -343,7 +433,7 @@ const t=totals().total;return `<div class="stack"><div class="row sp"><h2>Pembay
 const NAV=[['home','Dashboard'],['menu','Menu'],['orders','Riwayat'],['rekap','Rekap'],['options','Atur']];
 function render(){const el=document.activeElement,key=el&&el.dataset&&el.dataset.a&&`[data-a="${el.dataset.a}"]${el.dataset.v?`[data-v="${el.dataset.v}"]`:''}`,h=route();
 $('nav').innerHTML=`<div class="brand"><img class="logo" src="assets/logo.webp" alt="Rasaki"></div>`+NAV.map(([k,l])=>`<a href="#${k}" class="${k===h||(k==='menu'&&by(h))?'on':''}">${ic(k)}${l}</a>`).join('')+(S.up.on?`<div class="up">Diskon ${S.up.pct}% dengan kode <b>${esc(S.up.code)}</b></div>`:'');
-$('main').innerHTML=page();if(h==='rekap')mountRekapSlider();const orderScroll=$('.order-scroll')?.scrollTop||0,summaryScroll=$('.order-summary')?.scrollTop||0;
+$('main').innerHTML=page();if(h==='rekap'){mountRekapSlider();mountRekapWeek()}const orderScroll=$('.order-scroll')?.scrollTop||0,summaryScroll=$('.order-summary')?.scrollTop||0;
 $('aside').innerHTML=side();$('.order-scroll').scrollTop=orderScroll;$('.order-summary').scrollTop=summaryScroll;if($('#dlg').open)$('#dlg').innerHTML=dlg();
 const t=totals(),hasPending=Object.values(S.pending).some(draft=>draft.cart.length);
 $('#bar').hidden=(!t.n&&!hasPending&&h!=='menu'&&!by(h))||document.body.classList.contains('cart');
@@ -353,10 +443,10 @@ function toast(msg,can){const e=$('#toast');e.innerHTML=msg+(can?'<button data-a
 function add(l){const s=S.cart.find(x=>x.id===l.id&&x.size===l.size&&x.note===l.note&&x.add.join()===l.add.join());s?s.qty+=l.qty:S.cart.push(l)}
 const keep=()=>undo=JSON.stringify(S.cart),flip=(a,v)=>a.includes(v)?a.filter(x=>x!==v):[...a,v];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v,last=S.cart.map(l=>l.id).lastIndexOf(v),dec=i=>{if(S.cart[i].qty>1)S.cart[i].qty--;else{keep();S.cart.splice(i,1);toast('Item dihapus',1)}};
-if(a==='period-prev'||a==='period-next')return;
+if(['period-prev','period-next','week-prev','week-next'].includes(a))return;
 if(a!=='reset')arm=false;
 if(a!=='mdel')mdel=null;
-if(a==='rk'&&rk!==v){rk=v;rekapPeriod=null}
+if(a==='rk'&&rk!==v){rk=v;rekapPeriod=null;rekapWeek=null}
 if(a==='mnew'){medit='new';mdraft=blank();merr=''}
 if(a==='medit'){const m=S.menu.find(x=>x.id===v);medit=v;mdraft={n:m.n,p:m.p.toLocaleString('id-ID'),c:m.c,d:m.d||'',t:String(m.t||10),pic:m.pic,col:m.col,oc:m.c};merr=''}
 if(a==='mcancel'){medit=null;merr=''}
